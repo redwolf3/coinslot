@@ -5,6 +5,7 @@
   "apps": [
     {"app": "roblox", "class": "metered", "role": "player",
      "exe": ["RobloxPlayerBeta.exe", "Windows10Universal.exe"],
+     "idle_threshold_seconds": 120,
      "note": "UNVERIFIED candidate. Windows10Universal.exe was the Microsoft Store build; confirm with `coinslot procs`."},
     {"app": "roblox", "class": "metered", "role": "launcher",
      "exe": ["RobloxPlayerLauncher.exe", "RobloxPlayerInstaller.exe", "RobloxCrashHandler.exe"],
@@ -12,9 +13,11 @@
 
     {"app": "minecraft", "class": "metered", "role": "player",
      "exe": ["Minecraft.Windows.exe"],
+     "idle_threshold_seconds": 120,
      "note": "UNVERIFIED candidate (Bedrock)."},
     {"app": "minecraft", "class": "metered", "role": "player",
      "exe": ["javaw.exe", "java.exe"], "title_contains": ["Minecraft"],
+     "idle_threshold_seconds": 120,
      "note": "UNVERIFIED candidate (Java edition; javaw.exe is generic, so title-qualified)."},
     {"app": "minecraft", "class": "metered", "role": "launcher",
      "exe": ["MinecraftLauncher.exe", "Minecraft.exe"],

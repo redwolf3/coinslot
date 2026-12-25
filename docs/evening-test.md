@@ -35,7 +35,10 @@ Every time something changes, write down the time to the minute. A paper sheet n
 Things worth deliberately trying once, because they test the edges of the rule:
 
 - the game updating or loading (should be **open, not playing**, not active);
-- the kid walking away with the game in front for >1 minute (active stops after 30s idle);
+- the kid walking away with the game in front for >3 minutes (active stops after 2 minutes idle
+  in Roblox and Minecraft, 30s elsewhere);
+- waiting on something in the game without input (a build, a timer). Note it as **waiting**, not
+  **away**, with how long, to tune the 2-minute limit;
 - alt-tab to Duolingo with the game still open (allowed time, plus game open-not-playing);
 - switching users with a game left running (must not count for the other kid);
 - putting the PC to sleep for a few minutes with a game open, then waking it (the `timeline`
@@ -101,18 +104,18 @@ For each kid and game, compare:
 
 Walk the `timeline` next to your notes, row by row. For each of your note times, check the
 segment covering it says the same thing. A disagreement of more than the idle threshold
-(30s) at a boundary, or a different state, is a finding. The summary tells you how big the
+(2 minutes in Roblox and Minecraft, 30s elsewhere) at a boundary, or a different state, is a finding. The summary tells you how big the
 error is; the timeline tells you where it comes from.
 
 Rough expectations: active play within a minute or two per hour of play (5-second samples
-plus the 30-second idle cut-off). Big misses usually mean:
+plus the idle cut-off, which adds up to 2 minutes per walk-away in these games). Big misses usually mean:
 
 - **Active far too low, open-not-playing high** → the player exe or window title in
   `config.json` is wrong, so the game is matched as a launcher or not at all. Check
   `fg_exe`/`fg_title` in the raw log at a time you know they were playing:
   `Select-String RobloxPlayer <log> | Select-Object -Last 3`.
 - **Active too low during quiet game phases** → idle threshold too strict for that game.
-  Re-run with `summary -idle 60` and compare. That changes only the report, not the logs.
+  Re-run with `summary -idle 300` (overrides every threshold) and compare. That changes only the report, not the logs.
 - **Gaps** (observed much lower than signed-in time) → the collector wasn't running. The
   `timeline` shows them as `(no data, …)` lines. Look for `start` records (`Select-String '"type":"start"' <log>`). Each one is a collector start.
 - **Time on the wrong kid** → should not happen. Send me the logs.

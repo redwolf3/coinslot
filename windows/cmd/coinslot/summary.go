@@ -24,7 +24,7 @@ func summaryCmd(args []string, cfgPath, logDir string, stdout, stderr io.Writer)
 	fs.SetOutput(stderr)
 	asJSON := fs.Bool("json", false, "print JSON instead of text")
 	date := fs.String("date", "", "only this local date (YYYY-MM-DD)")
-	idle := fs.Float64("idle", 0, "override idle threshold in seconds (default: config)")
+	idle := fs.Float64("idle", 0, "override all idle thresholds, per-app ones included, in seconds (default: config)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}

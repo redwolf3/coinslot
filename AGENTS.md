@@ -30,7 +30,9 @@ A second counts as active play only when all hold:
 
 1. A metered game's **player** process is running (not launcher/installer/updater).
 2. Its window is the foreground window (`GetForegroundWindow` -> process).
-3. Last input (`GetLastInputInfo`) was within the idle threshold (default 30s, configurable).
+3. Last input (`GetLastInputInfo`) was within the idle threshold (default 30s, configurable;
+   a rule may set its own, and the example config uses 120s for Roblox and Minecraft,
+   [ADR 0008](docs/adr/0008-per-app-idle-threshold.md)).
 
 MVP assumes keyboard and mouse only. Post-MVP items (controller polling, idle-menu
 filtering, app usage, limits) are in [docs/roadmap.md](docs/roadmap.md). **Don't build
