@@ -123,7 +123,7 @@ Planned for Sunday 2026-11-08. Setup is about 10 minutes, then notes during the 
 - [x] Install/uninstall retry file operations when a just-stopped exe is still locked (flaky CI
       reinstall step)
 - [x] Agent peer review procedure under `redwolf3-agents`, opt-in
-      ([ADR 0009](adr/0009-agent-peer-review.md))
+      ([ADR 0009](adr/0009-agent-peer-review.md), PR #11)
 - [ ] Follow-up #3: stricter title matching, once the evening's real titles are known
 - [ ] Follow-up #6: label `timeline` gaps (same run = sleep or stall; new run = restart, date
       rollover or write recovery, per its `start.reason`) and handle gaps across midnight, once
