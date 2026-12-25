@@ -41,7 +41,7 @@ about 1–2 minutes per hour of play, for both kids.
 - [x] Replay rebuilds per-run process state from `proc` events
 - [x] Credit model: capped backward credit, midnight split ([ADR 0005](adr/0005-credit-model.md))
 - [x] Per-app idle threshold, 2 minutes for Roblox and Minecraft
-      ([ADR 0008](adr/0008-per-app-idle-threshold.md))
+      ([ADR 0008](adr/0008-per-app-idle-threshold.md), PR #10)
 - [x] Unit tests with synthetic logs (evening scenario, two kids, gaps, midnight, re-logon)
 - [x] End-to-end test: collector → log file → summary
 
