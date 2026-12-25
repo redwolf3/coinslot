@@ -106,3 +106,30 @@ func TestExampleConfigLoads(t *testing.T) {
 		t.Fatal("example config should flag unverified candidates")
 	}
 }
+
+func TestPerAppIdleThreshold(t *testing.T) {
+	c := mustParse(t, `{"schema":1,"apps":[{"app":"x","class":"metered","exe":["x.exe"],"idle_threshold_seconds":120}]}`)
+	if c.Apps[0].IdleThresholdSeconds != 120 || c.IdleThresholdSeconds != DefaultIdleThresholdSeconds {
+		t.Fatalf("got %+v", c)
+	}
+	if _, err := Parse([]byte(`{"schema":1,"apps":[{"app":"x","class":"metered","exe":["x.exe"],"idle_threshold_seconds":-1}]}`)); err == nil {
+		t.Fatal("negative threshold accepted")
+	}
+}
+
+func TestExampleConfigGameIdleThresholds(t *testing.T) {
+	_, file, _, _ := runtime.Caller(0)
+	c, _, err := Load(filepath.Join(filepath.Dir(file), "..", "..", "config", "config.example.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range c.Apps {
+		want := 0
+		if r.IsMeteredPlayer() && (r.App == "roblox" || r.App == "minecraft") {
+			want = 120
+		}
+		if r.IdleThresholdSeconds != want {
+			t.Errorf("%s/%s %v: idle threshold %d, want %d", r.App, r.Role, r.Exe, r.IdleThresholdSeconds, want)
+		}
+	}
+}

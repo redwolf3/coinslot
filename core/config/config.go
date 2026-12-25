@@ -34,6 +34,9 @@ type Rule struct {
 	Exe           []string `json:"exe"`
 	TitleContains []string `json:"title_contains,omitempty"`
 	Note          string   `json:"note,omitempty"`
+	// IdleThresholdSeconds, if set, replaces the config-wide idle threshold while this
+	// rule matches the foreground window (ADR 0008).
+	IdleThresholdSeconds int `json:"idle_threshold_seconds,omitempty"`
 }
 
 type Config struct {
@@ -99,6 +102,9 @@ func (c *Config) Validate() error {
 		}
 		if r.Role != RolePlayer && r.Role != RoleLauncher {
 			return fmt.Errorf("apps[%d] %s: role must be %q or %q", i, r.App, RolePlayer, RoleLauncher)
+		}
+		if r.IdleThresholdSeconds < 0 {
+			return fmt.Errorf("apps[%d] %s: idle_threshold_seconds must be >= 1 when set, got %d", i, r.App, r.IdleThresholdSeconds)
 		}
 		if len(r.Exe) == 0 {
 			return fmt.Errorf("apps[%d] %s: at least one exe is required", i, r.App)

@@ -13,3 +13,4 @@ the old one's status to `Superseded by NNNN`. Use [template.md](template.md).
 | [0005](0005-credit-model.md) | Time credit model: capped backward credit, midnight split | Accepted |
 | [0006](0006-two-measures.md) | Two measures: app usage and active gameplay | Accepted |
 | [0007](0007-keyboard-mouse-only-mvp.md) | MVP input is keyboard and mouse only | Accepted |
+| [0008](0008-per-app-idle-threshold.md) | Per-app idle threshold; 2 minutes for Roblox and Minecraft | Accepted |
