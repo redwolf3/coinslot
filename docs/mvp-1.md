@@ -93,7 +93,7 @@ Planned for Sunday 2026-11-08. Setup is about 10 minutes, then notes during the 
 
 - [ ] Keep ground-truth notes for both kids (time, kid, what), per [evening-test.md](evening-test.md).
       Include when a game was updating/loading and when it was in its menus or home screen.
-- [ ] Try the edge cases once: game updating/loading, walking away >1 min with the game in front,
+- [ ] Try the edge cases once: game updating/loading, walking away >3 minutes with the game in front,
       alt-tab to Duolingo with the game open, switching users with a game running, and
       sleeping the PC for a few minutes with a game open (note the sleep and wake times).
 - [ ] Roblox app home screen: once, open the Roblox app *without* joining a game for a minute,

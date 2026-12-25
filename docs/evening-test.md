@@ -18,7 +18,10 @@ during the evening.
    `summary` with no arguments reads today's log for the current user. A few minutes in, it
    should show `collector observed` going up.
 
-3. Sync clocks: the logs use the PC's clock. Use the PC's clock (or a phone set to the same
+3. Check that each Roblox and Minecraft player rule in `C:\Program Files\Coinslot\config.json` has
+   `"idle_threshold_seconds": 120`. Reinstalling keeps the existing config, so a PC upgraded from an
+   earlier build still cuts off after 30s until you add it.
+4. Sync clocks: the logs use the PC's clock. Use the PC's clock (or a phone set to the same
    time) for your notes.
 
 ## During the evening: keep a ground-truth log
