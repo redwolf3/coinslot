@@ -98,6 +98,8 @@ and on the real PC.
 - Every PR updates `docs/mvp-1.md` (the active milestone checklist) as part of its changes: tick,
   add, or reword items so the checklist is accurate the moment the PR is merged. Reference the PR
   or issue number on the items it completes.
+- Agent peer review and approval is opt-in and posts as `redwolf3-agents`; follow
+  [Agent peer review](docs/guidelines/development.md#agent-peer-review).
 - Ask the owner before any large design change. Record accepted decisions as an ADR.
 - Write findings from research or log analysis to `docs/analysis/` so they are not redone.
 - Question requirements that don't make sense or don't follow standards. Don't silently comply.

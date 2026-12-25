@@ -42,6 +42,51 @@
    or code changes no review has seen mean: stop and report status to the owner.
 6. After merging, unsubscribe from PR activity and cancel any scheduled check-ins.
 
+## Agent peer review
+
+Opt-in: do this only when the owner asks for agent review of the change, or the task says agents
+may approve it. Why: [ADR 0009](../adr/0009-agent-peer-review.md).
+
+1. The reviewer is a fresh agent or sub-agent that did not write the change. Prefer a different
+   model or provider from the author. Give it the PR number, not the author's conclusions.
+2. It reads the diff and this repository's rules, and notes the head commit it reviewed
+   (`gh pr view <n> --json headRefOid`).
+3. It posts one review as `redwolf3-agents` against that commit: `APPROVE` if nothing needs
+   fixing, `REQUEST_CHANGES` with the failing cases if something does.
+4. A new push dismisses the approval, so review the new head again.
+
+Set `GH_CONFIG_DIR` for each agents-account command only, and first check that it prints
+`redwolf3-agents`. If it prints anything else or fails, stop; never post the review as
+`redwolf3`. Do not use `gh auth switch`, and leave `GH_TOKEN` and `GITHUB_TOKEN` unset, since
+they override the config directory.
+
+PowerShell:
+
+```powershell
+$env:GH_CONFIG_DIR = "$HOME\.config\gh-bots\redwolf3-agents"
+gh api user --jq .login
+gh api repos/redwolf3/coinslot/pulls/<n>/reviews -f commit_id=<sha> -f event=APPROVE -F body=@review.md
+$env:GH_CONFIG_DIR = ''
+```
+
+POSIX shell:
+
+```sh
+bot="$HOME/.config/gh-bots/redwolf3-agents"
+GH_CONFIG_DIR="$bot" gh api user --jq .login
+GH_CONFIG_DIR="$bot" gh api repos/redwolf3/coinslot/pulls/<n>/reviews \
+  -f commit_id=<sha> -f event=APPROVE -F body=@review.md
+```
+
+One-time setup on each machine, run by the owner, signing in as `redwolf3-agents` (use a private
+browser window):
+
+```powershell
+$env:GH_CONFIG_DIR = "$HOME\.config\gh-bots\redwolf3-agents"
+gh auth login --hostname github.com --git-protocol ssh --skip-ssh-key --web
+$env:GH_CONFIG_DIR = ''
+```
+
 ## Where code goes
 
 | Change | Location | Test with |
