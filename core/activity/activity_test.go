@@ -208,3 +208,67 @@ func TestTitledProcessStaysOpenUntilExit(t *testing.T) {
 		}
 	}
 }
+
+// perAppCfg gives one game a longer idle threshold than everything else (ADR 0008).
+const perAppCfg = `{"schema":1,"idle_threshold_seconds":30,"apps":[
+ {"app":"roblox","class":"metered","exe":["RobloxPlayerBeta.exe"],"idle_threshold_seconds":120},
+ {"app":"among-us","class":"metered","exe":["Among Us.exe"]},
+ {"app":"duolingo","class":"allowed","exe":["msedge.exe"],"title_contains":["Duolingo"]}]}`
+
+func perApp(t *testing.T) *config.Config {
+	t.Helper()
+	c, err := config.Parse([]byte(perAppCfg))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+func TestClassifyPerAppIdleThreshold(t *testing.T) {
+	c := perApp(t)
+	cases := []struct {
+		name     string
+		exe      string
+		title    string
+		idle     float64
+		override float64
+		want     State
+	}{
+		{"waiting within the game threshold", "RobloxPlayerBeta.exe", "", 90, 0, State{Present: true, Active: "roblox"}},
+		{"at the game threshold", "RobloxPlayerBeta.exe", "", 120, 0, State{Present: true, Active: "roblox"}},
+		{"past the game threshold", "RobloxPlayerBeta.exe", "", 121, 0, State{Open: []string{"roblox"}}},
+		{"game without one uses the default", "Among Us.exe", "", 31, 0, State{Open: []string{"among-us", "roblox"}}},
+		{"background game does not lend its threshold", "msedge.exe", "Duolingo", 90, 0, State{Open: []string{"roblox"}}},
+		{"override beats the game threshold", "RobloxPlayerBeta.exe", "", 90, 30, State{Open: []string{"roblox"}}},
+	}
+	for _, tc := range cases {
+		procs := []string{"RobloxPlayerBeta.exe"}
+		if tc.exe == "Among Us.exe" {
+			procs = append(procs, tc.exe)
+		}
+		got := Classify(c, tc.override, Facts{ConsoleActive: true, FgPID: 7, FgExe: tc.exe, FgTitle: tc.title,
+			IdleS: tc.idle, ProcExes: procs})
+		if !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("%s: got %+v want %+v", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestReplayPerAppIdleThreshold(t *testing.T) {
+	l := synth.New("u", "S-1", "r1", t0).Start()
+	l.Launch("RobloxPlayerBeta.exe")
+	l.Samples(1, synth.Fg{Exe: "RobloxPlayerBeta.exe"})
+	for idle := 5; idle <= 200; idle += 5 { // walk away for 200s
+		l.Samples(1, synth.Fg{Exe: "RobloxPlayerBeta.exe", IdleS: float64(idle)})
+	}
+	evs, _, err := Parse(bytes.NewReader(l.Bytes()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for override, want := range map[float64]float64{0: 120, 30: 30, 300: 200} {
+		ivs := Replay(evs, perApp(t), Options{IdleThresholdS: override})
+		if got := sum(ivs, func(iv Interval) bool { return iv.Active == "roblox" }); got != want {
+			t.Errorf("override %v: active = %v, want %v", override, got, want)
+		}
+	}
+}

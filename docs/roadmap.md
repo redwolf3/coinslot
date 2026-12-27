@@ -11,7 +11,7 @@ The final product tracks two separate things per child:
    *including passive use* such as watching a video with no input. Applies to every app
    (and to sites, via browser window titles).
 2. **Active gameplay:** the stricter measure for games: the game's player is in the
-   foreground **and** there was input within 30s (the v1 rule).
+   foreground **and** there was input within the idle threshold (the v1 rule).
 
 For a game, `active_play(game) <= usage(game)`: Roblox in the foreground in menus or idle
 counts as usage, not as active play. Budgets and limits (later) can target either measure.
@@ -54,7 +54,7 @@ Design that when we get there.
 ### Controller (gamepad) input
 
 **Why:** `GetLastInputInfo` sees only keyboard and mouse. A child playing with a controller
-looks idle after 30s, so active play is under-counted. The MVP assumes keyboard and mouse only.
+looks idle once the threshold passes, so active play is under-counted. The MVP assumes keyboard and mouse only.
 
 **Design:**
 

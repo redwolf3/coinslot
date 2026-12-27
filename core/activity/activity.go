@@ -41,10 +41,17 @@ type State struct {
 // Active play for app A requires all of:
 //  1. A's player process is running — implied by 2, since the foreground process is it;
 //  2. the foreground window belongs to a process matching A's metered player rule;
-//  3. input within idleThresholdS, in the active console session.
-func Classify(cfg *config.Config, idleThresholdS float64, f Facts) State {
+//  3. input within the idle threshold, in the active console session.
+//
+// The threshold is the foreground rule's idle_threshold_seconds, else the config-wide
+// one. overrideS > 0 replaces both.
+func Classify(cfg *config.Config, overrideS float64, f Facts) State {
+	var fg *config.Rule
+	if f.FgPID != 0 {
+		fg = cfg.Match(f.FgExe, f.FgTitle)
+	}
 	var st State
-	st.Present = f.ConsoleActive && !f.IdleUnknown && f.IdleS <= idleThresholdS
+	st.Present = f.ConsoleActive && !f.IdleUnknown && f.IdleS <= idleThreshold(cfg, fg, overrideS)
 
 	open := map[string]bool{}
 	for _, app := range f.KnownOpen {
@@ -55,16 +62,14 @@ func Classify(cfg *config.Config, idleThresholdS float64, f Facts) State {
 			open[r.App] = true
 		}
 	}
-	if f.FgPID != 0 {
-		if r := cfg.Match(f.FgExe, f.FgTitle); r != nil {
-			switch {
-			case r.IsMeteredPlayer() && st.Present:
-				st.Active = r.App
-			case r.Class == config.ClassMetered:
-				open[r.App] = true
-			case r.Class == config.ClassAllowed && st.Present:
-				st.Allowed = r.App
-			}
+	if fg != nil {
+		switch {
+		case fg.IsMeteredPlayer() && st.Present:
+			st.Active = fg.App
+		case fg.Class == config.ClassMetered:
+			open[fg.App] = true
+		case fg.Class == config.ClassAllowed && st.Present:
+			st.Allowed = fg.App
 		}
 	}
 	delete(open, st.Active)
@@ -73,6 +78,16 @@ func Classify(cfg *config.Config, idleThresholdS float64, f Facts) State {
 	}
 	sort.Strings(st.Open)
 	return st
+}
+
+func idleThreshold(cfg *config.Config, fg *config.Rule, overrideS float64) float64 {
+	switch {
+	case overrideS > 0:
+		return overrideS
+	case fg != nil && fg.IdleThresholdSeconds > 0:
+		return float64(fg.IdleThresholdSeconds)
+	}
+	return float64(cfg.IdleThresholdSeconds)
 }
 
 // Interval is credited time ending at a sample, classified by that sample's state.
@@ -93,7 +108,8 @@ type Interval struct {
 
 // Options control replay. Zero values fall back to the config / defaults.
 type Options struct {
-	// IdleThresholdS overrides cfg.IdleThresholdSeconds when > 0.
+	// IdleThresholdS overrides every configured idle threshold, per-app ones included,
+	// when > 0.
 	IdleThresholdS float64
 	// MaxCreditFactor caps one sample's credit at factor × the run's sample interval,
 	// so sleep/hibernate or a stalled collector never credits a long gap. Default 2.
@@ -119,10 +135,6 @@ type titledApp struct {
 // covering the interval since the previous sample of the same run. The first sample
 // of a run has dt_s=0 and credits nothing.
 func Replay(evs []Event, cfg *config.Config, opt Options) []Interval {
-	threshold := opt.IdleThresholdS
-	if threshold <= 0 {
-		threshold = float64(cfg.IdleThresholdSeconds)
-	}
 	factor := opt.MaxCreditFactor
 	if factor <= 0 {
 		factor = 2
@@ -194,7 +206,7 @@ func Replay(evs []Event, cfg *config.Config, opt Options) []Interval {
 			} else {
 				f.IdleS = *s.IdleS
 			}
-			st := Classify(cfg, threshold, f)
+			st := Classify(cfg, opt.IdleThresholdS, f)
 			if s.FgPID != 0 {
 				if app := titleApp(cfg, s.FgExe, s.FgTitle); app != "" {
 					rs.titled[s.FgPID] = titledApp{app: app, exe: s.FgExe}

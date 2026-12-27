@@ -68,7 +68,7 @@ are logged, a day can be re-classified after correcting the config.
   "apps": [
     {"app": "roblox", "class": "metered", "role": "player", "exe": ["RobloxPlayerBeta.exe"]},
     {"app": "minecraft-java", "class": "metered", "role": "player",
-     "exe": ["javaw.exe"], "title_contains": ["Minecraft"]}
+     "exe": ["javaw.exe"], "title_contains": ["Minecraft"], "idle_threshold_seconds": 120}
   ]
 }
 ```
@@ -76,6 +76,8 @@ are logged, a day can be re-classified after correcting the config.
 - `class`: `metered` | `allowed`. `role`: `player` | `launcher` (launcher also covers
   installers/updaters; defaults to `player`).
 - Rules are evaluated in order; first match wins. Exe and title matching are case-insensitive.
+- `idle_threshold_seconds` on a rule (optional) replaces the config-wide value while that rule
+  matches the foreground ([ADR 0008](adr/0008-per-app-idle-threshold.md)).
 - `title_contains` rules can only match the foreground window (background processes have
   no title in the process list), so they never set `player_running` on their own.
 
@@ -89,7 +91,7 @@ Per sample, with the run's process set rebuilt from `proc` events:
 
 | state | condition |
 |-------|-----------|
-| present | `console_active` and `idle_s` known and `<= idle_threshold_seconds` |
+| present | `console_active` and `idle_s` known and `<=` the idle threshold: the foreground rule's `idle_threshold_seconds` if set, else the config-wide one |
 | active play (app A) | present, and foreground matches A's metered **player** rule |
 | allowed (app B) | present, and foreground matches an allowed rule |
 | open, not playing (app A) | any of A's player/launcher processes running, or A in foreground, and A not active |
